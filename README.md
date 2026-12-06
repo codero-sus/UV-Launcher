@@ -3,24 +3,26 @@
 **The Next-Gen Minecraft Launcher. Free, open, and built in Java.**
 
 UV-Launcher is a cross-platform (Windows / macOS / Linux) Minecraft launcher that
-aims to beat TLauncher, TL Legacy, Prism Launcher and ATLauncher: beautiful,
-fast, and simple for casual players — with a **⚡ I'm a Power User** toggle that
+aims to beat TLauncher, TL Legacy, Prism Launcher and ATLauncher: a modern,
+beautiful, fast desktop interface with a **⚡ I'm a Power User** toggle that
 reveals deep advanced features when you need them. It's local-first: no backend
 server, all data stored under your OS app-data directory.
 
-Written in **Java** (the language most MC launchers are built in) with **zero
-external dependencies** — it compiles with a plain `javac` and ships anywhere a
-JDK exists. The launcher runs an embedded HTTP server that serves both the
-engine (versions, downloads, launch, accounts, mods) and a polished web UI, so
-the interface is fully usable in any browser.
-
-![UV-Launcher](docs/screenshots/home.png)
+The entire interface is **pure Java Swing** — no web pages, no HTML, no CSS.
+Like TLauncher and TL Legacy (which are themselves Swing/AWT apps), the UI is a
+native desktop window with a **top-bar navigation** and **modern
+`Graphics2D`-drawn icons**. The launcher has **zero external dependencies** — it
+compiles with a plain `javac` and ships anywhere a JDK exists.
 
 ## ✨ Features
 
 ### For everyone
 - **⚡ Power-User toggle** in the top bar — OFF = clean simple UI, ON = deep
   advanced controls. The preference persists across sessions.
+- **Top-bar navigation** — Home, Instances, Install, Accounts, Downloads, Logs,
+  Settings (plus Mods, Worlds, Servers when Power-User is on).
+- **Modern icons** — every icon is drawn in pure Java with `Graphics2D` (no
+  SVG, no image files), crisp and themeable.
 - **Version install wizard** — Mojang manifest (releases + snapshots + betas/alphas),
   loaders Fabric, Forge, Quilt, NeoForge, OptiFine, and combos.
 - **Download engine** — parallel, resumable (HTTP Range), SHA-1 verified, with
@@ -33,7 +35,7 @@ the interface is fully usable in any browser.
   per-instance notes, *Open folder* and *Repair instance*.
 - **Accounts** — multi-account vault with offline (free), Ely.by, and Microsoft.
 - **Skins** — upload/change for offline & Ely.by accounts.
-- **Home/news** page, screenshots viewer, drag-and-drop mods folder shortcut.
+- **Home/news**, screenshots viewer, drag-and-drop mods folder shortcut.
 
 ### Power User mode
 - JVM args, memory slider, env vars, custom game args, full Java path override.
@@ -54,8 +56,17 @@ the interface is fully usable in any browser.
 UV-Launcher
 ├── build.sh / run.sh          # javac build + run (no Maven/Gradle needed)
 ├── src/main/java/io/uvlauncher/
-│   ├── Main.java              # entry point — boots the HTTP server
-│   ├── server/HttpApi.java    # embedded HTTP server: API + static UI
+│   ├── Main.java              # entry point — boots the Swing UI + HTTP API
+│   ├── ui/                    # pure-Java Swing desktop UI (no web/HTML/CSS)
+│   │   ├── MainWindow.java    # window + top-bar navigation + CardLayout views
+│   │   ├── DarkTheme.java     # modern dark Swing theme (UIManager overrides)
+│   │   ├── Icons.java         # Graphics2D-drawn modern icons (no SVG)
+│   │   ├── PowerToggle.java   # the ⚡ Power-User switch (custom-painted)
+│   │   ├── Ui.java            # shared component builders (cards, buttons, …)
+│   │   ├── BaseView.java / View.java / UiHost.java   # view contract
+│   │   └── *View.java         # Home, Instances, Versions, Accounts, Mods,
+│   │                          #   Downloads, Logs, Settings, Worlds, Servers
+│   ├── server/HttpApi.java    # JSON API for the engine (no static web UI)
 │   ├── core/                  # preferences, instances, accounts, auth, logs, settings
 │   ├── version/               # Mojang manifest + loader registry
 │   ├── download/              # parallel, resumable, sha1-verified download engine
@@ -64,17 +75,13 @@ UV-Launcher
 │   ├── mod/                   # Modrinth/CurseForge mod manager
 │   ├── json/Json.java         # dependency-free JSON parser/serializer
 │   └── util/                  # paths, IO, hashes, offline UUID, logging, HTTP
-└── src/main/resources/web/    # the web UI (HTML/CSS/JS) served by the launcher
-    ├── index.html
-    ├── styles.css             # dark glassmorphism design system
-    └── app.js                 # SPA: pages, state, API client
+└── (no web/, no HTML, no CSS, no JS)
 ```
 
-The launcher is **dependency-free**: it uses only the JDK (including
-`com.sun.net.httpserver` for the embedded server and `java.net.http.HttpClient`
-for network requests). The web UI is a vanilla SPA with no build step, served
-straight from the jar — so the interface is previewable in any browser and the
-engine talks to it over a small JSON API.
+The launcher is **dependency-free**: it uses only the JDK. The UI is Swing with
+a custom dark theme (via `UIManager` overrides) and icons drawn with
+`Graphics2D`. A small JSON API server is also included for programmatic/remote
+access to the engine, but the primary interface is the native desktop window.
 
 ## 🚀 Getting started
 
@@ -92,22 +99,15 @@ engine talks to it over a small JSON API.
 ```bash
 ./build.sh
 ```
-This compiles all Java sources with `javac`, copies the web UI into the jar,
-and produces `out/uv-launcher.jar`. No Maven, no Gradle, no network needed.
+This compiles all Java sources with `javac` and produces `out/uv-launcher.jar`.
+No Maven, no Gradle, no network needed.
 
 ### Run
 ```bash
 ./run.sh
 ```
-The launcher starts an embedded server on `http://localhost:8771` and opens in
-your browser. Override the port with `UV_PORT=9000 ./run.sh`.
-
-> **Preview without a JDK:** the web UI is static and works standalone. You can
-> serve it with any static server to see the interface (it gracefully falls back
-> to demo mode when the engine isn't running):
-> ```bash
-> python3 -m http.server 8771 --directory src/main/resources/web
-> ```
+A native desktop window opens with the UV-Launcher UI. Override the API port
+with `UV_PORT=9000 ./run.sh`.
 
 ## 🔑 Microsoft account setup (Azure client ID)
 
@@ -129,9 +129,8 @@ client ID is missing. You can also set it via the `UV_MS_CLIENT_ID` env var.
 ## 📦 Packaging
 
 `build.sh` produces a runnable jar. For platform-native packages (`.exe`,
-`.dmg`, `.AppImage`), wrap the jar with your preferred packager (e.g.
-[jpackage](https://docs.oracle.com/en/java/javase/17/jpackage/) — built into the
-JDK):
+`.dmg`, `.AppImage`), wrap the jar with [jpackage](https://docs.oracle.com/en/java/javase/17/jpackage/)
+(built into the JDK):
 
 ```bash
 jpackage --type app-image --name UV-Launcher \
@@ -148,13 +147,14 @@ All launcher data is local-first, stored under the OS app-data directory:
 | macOS   | `~/Library/Application Support/UV-Launcher`      |
 | Linux   | `~/.local/share/UV-Launcher` (or `$XDG_DATA_HOME`) |
 
-Override with the `UV_DATA_DIR` env var. Override the port with `UV_PORT`.
+Override with the `UV_DATA_DIR` env var. Override the API port with `UV_PORT`.
 
 ## 🛠 Tech & design
 
 - **Language:** Java 17+ (pure JDK, zero dependencies)
-- **UI:** vanilla HTML/CSS/JS — dark glassmorphism theme, smooth animations,
-  instance cards, sidebar navigation
+- **UI:** pure **Swing** — modern dark theme via `UIManager` overrides,
+  top-bar navigation, glassy cards, smooth layouts
+- **Icons:** `Graphics2D`-drawn (Feather/Lucide-style line icons), no SVG/images
 - **Networking:** `java.net.http.HttpClient` + `com.sun.net.httpserver`
 - **Storage:** local JSON files under the app-data dir
 
@@ -174,7 +174,8 @@ Override with the `UV_DATA_DIR` env var. Override the port with `UV_PORT`.
 Milestone shipped this session:
 
 - ✅ Project scaffold + build/run scripts
-- ✅ UI shell + design system (glassmorphism, sidebar, power-user toggle)
+- ✅ Pure-Java **Swing desktop UI**: dark theme, top-bar navigation, modern
+  `Graphics2D` icons, persistent power-user toggle, all views
 - ✅ Instances & version engine (Mojang manifest + loader registry)
 - ✅ Download engine (parallel, resumable, SHA-1) + launch pipeline
 - ✅ Java auto-detection + MC→Java mapping
@@ -189,8 +190,8 @@ Milestone shipped this session:
 ## 🤝 Contributing
 
 Contributions are welcome! Fork, branch, and open a PR. Please keep the
-dependency-free philosophy — if you need a library, justify it, and prefer the
-JDK's built-in capabilities where possible.
+dependency-free, pure-Java-UI philosophy — if you need a library, justify it,
+and prefer the JDK's built-in capabilities where possible.
 
 ## 📄 License
 

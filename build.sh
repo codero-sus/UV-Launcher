@@ -8,7 +8,6 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 SRC="$ROOT/src/main/java"
 OUT="$ROOT/out"
 CLASSES="$OUT/classes"
-WEB="$ROOT/src/main/resources/web"
 JAR="$OUT/uv-launcher.jar"
 
 echo "▶ UV-Launcher build"
@@ -24,14 +23,10 @@ rm -rf "$OUT"
 mkdir -p "$CLASSES"
 
 echo "  compiling Java sources"
-# Compile all sources. resources are copied afterwards.
+# Compile all sources. The UI is a pure-Java Swing desktop app (no web
+# resources), so we just compile and package the classes.
 find "$SRC" -name '*.java' > "$OUT/sources.txt"
 javac -encoding UTF-8 -d "$CLASSES" @"$OUT/sources.txt"
-
-echo "  copying web resources"
-if [ -d "$WEB" ]; then
-  cp -r "$WEB" "$CLASSES/web"
-fi
 
 echo "  packaging jar"
 jar --create --file "$JAR" -C "$CLASSES" .
