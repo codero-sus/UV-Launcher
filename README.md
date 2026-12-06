@@ -195,6 +195,12 @@ and prefer the JDK's built-in capabilities where possible.
 
 ## 📄 License
 
-GPL-3.0 — see [LICENSE](LICENSE). UV-Launcher is free software released under
-the GNU General Public License v3.0, the same license used by Prism Launcher,
-TL Legacy and the broader open Minecraft-launcher ecosystem.
+**GPL-3.0** — see [LICENSE](LICENSE). UV-Launcher is free software released under
+the GNU General Public License v3.0, the same license used by ATLauncher, Prism
+Launcher and TL Legacy — the standard license for the open Minecraft-launcher
+ecosystem.
+
+**Copyright © 2026 codero-sus**. Each source file carries the GPL-3.0 header with
+the copyright notice. Under GPL-3.0 you keep your copyright; anyone who
+redistributes or modifies the launcher must keep the license and make their
+derivative work available under the same terms.
