@@ -16,17 +16,16 @@ import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Executors;
 
 /**
- * The HTTP server: serves the static web UI (so the launcher is previewable in
- * any browser) and the JSON API used by that UI. Binds to 0.0.0.0 so it's
- * reachable from the sandbox preview host.
+ * The HTTP server: exposes the launcher engine (versions, downloads, launch,
+ * accounts, mods) as a JSON API. Binds to 0.0.0.0 so it's reachable locally.
+ * The primary user interface is the pure-Java Swing desktop UI, not a web app,
+ * so this server serves the API only — no HTML/CSS/JS.
  *
  * <p>Routes are matched by method + path pattern, with {@code {param}} captures
  * for resource ids. All responses are JSON (except static assets and HTML).
@@ -64,8 +63,8 @@ public final class HttpApi {
         // never match a real id. Instead, one "/api/" context parses the path
         // itself and dispatches to the right handler.
         server.createContext("/api/", this::dispatch);
-        // Static web UI (catch-all for non-API paths).
-        server.createContext("/", this::staticFiles);
+        // No web UI: UV-Launcher uses a pure-Java Swing desktop interface.
+        // This server exposes the engine as a JSON API only.
     }
 
     /**
@@ -442,59 +441,7 @@ public final class HttpApi {
         sendJson(ex, 200, Map.of("suggestions", suggestions));
     }
 
-    /* ---- static files ---- */
-
-    private void staticFiles(HttpExchange ex) throws IOException {
-        String path = ex.getRequestURI().getPath();
-        if ("/".equals(path) || path.isEmpty()) path = "/index.html";
-
-        // Prevent path traversal.
-        String safe = path.replaceAll("\\.\\.", "");
-        String resource = "/web" + safe;
-        try (InputStream in = HttpApi.class.getResourceAsStream(resource)) {
-            if (in == null) {
-                // SPA fallback: unknown non-API paths → index.html
-                if (!path.startsWith("/api")) {
-                    serveResource(ex, "/web/index.html", "text/html; charset=utf-8");
-                    return;
-                }
-                sendJson(ex, 404, Map.of("error", "Not found"));
-                return;
-            }
-            String contentType = contentTypeFor(safe);
-            serveStream(ex, in, contentType);
-        }
-    }
-
-    private static String contentTypeFor(String path) {
-        if (path.endsWith(".html") || path.endsWith(".htm")) return "text/html; charset=utf-8";
-        if (path.endsWith(".css")) return "text/css; charset=utf-8";
-        if (path.endsWith(".js") || path.endsWith(".mjs")) return "application/javascript; charset=utf-8";
-        if (path.endsWith(".json")) return "application/json; charset=utf-8";
-        if (path.endsWith(".svg")) return "image/svg+xml";
-        if (path.endsWith(".png")) return "image/png";
-        if (path.endsWith(".jpg") || path.endsWith(".jpeg")) return "image/jpeg";
-        if (path.endsWith(".ico")) return "image/x-icon";
-        if (path.endsWith(".woff2")) return "font/woff2";
-        return "application/octet-stream";
-    }
-
-    private void serveResource(HttpExchange ex, String resource, String contentType) throws IOException {
-        try (InputStream in = HttpApi.class.getResourceAsStream(resource)) {
-            if (in == null) { sendJson(ex, 404, Map.of("error", "Not found")); return; }
-            serveStream(ex, in, contentType);
-        }
-    }
-
-    private void serveStream(HttpExchange ex, InputStream in, String contentType) throws IOException {
-        byte[] data = in.readAllBytes();
-        ex.getResponseHeaders().set("Content-Type", contentType);
-        ex.getResponseHeaders().set("Cache-Control", "no-cache");
-        ex.sendResponseHeaders(200, data.length);
-        try (OutputStream os = ex.getResponseBody()) {
-            os.write(data);
-        }
-    }
+    /* ---- (no static web UI: UV-Launcher uses a pure-Java Swing desktop UI) ---- */
 
     /* ------------------------------------------------------------------ */
     /* Helpers                                                             */
