@@ -117,7 +117,7 @@ public final class Ui {
     /** A large page title. */
     public static JLabel title(String text) {
         JLabel l = new JLabel(text);
-        l.setFont(l.getFont().deriveFont(Font.BOLD, 24f));
+        l.setFont(l.getFont().deriveFont(Font.BOLD, 19f));
         l.setForeground(text());
         return l;
     }

@@ -49,7 +49,7 @@ public abstract class BaseView implements View {
         this.subtitleText = subtitleText;
         this.panel = new JPanel(new BorderLayout());
         this.panel.setBackground(Ui.bg());
-        this.panel.setBorder(new javax.swing.border.EmptyBorder(24, 30, 30, 30));
+        this.panel.setBorder(new javax.swing.border.EmptyBorder(16, 22, 22, 22));
 
         // ---- Page header with accent bar ----
         JPanel head = new JPanel(new BorderLayout());
@@ -70,17 +70,12 @@ public abstract class BaseView implements View {
         JPanel left = new JPanel(new BorderLayout());
         left.setOpaque(false);
         JPanel accent = new JPanel();
-        accent.setPreferredSize(new Dimension(4, 28));
+        accent.setPreferredSize(new Dimension(3, 22));
         accent.setBackground(Ui.brand());
         left.add(accent, BorderLayout.WEST);
         left.add(accentWrap, BorderLayout.CENTER);
 
-        JPanel headWrap = new JPanel(new BorderLayout());
-        headWrap.setOpaque(false);
-        headWrap.add(left, BorderLayout.WEST);
-        headWrap.add(new JPanel(), BorderLayout.CENTER);
-
-        head.add(headWrap, BorderLayout.WEST);
+        head.add(left, BorderLayout.WEST);
         this.panel.add(head, BorderLayout.NORTH);
 
         this.content = new JPanel(new BorderLayout());

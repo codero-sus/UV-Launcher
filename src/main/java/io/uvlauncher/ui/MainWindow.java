@@ -52,7 +52,7 @@ public class MainWindow implements UiHost {
 
         frame = new JFrame("UV-Launcher");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setMinimumSize(new Dimension(980, 660));
+        frame.setMinimumSize(new Dimension(860, 560));
         frame.setBackground(Ui.bg());
 
         JPanel root = new JPanel(new BorderLayout());
@@ -100,7 +100,7 @@ public class MainWindow implements UiHost {
         topBar = new JPanel(new BorderLayout());
         topBar.setBackground(Ui.bg1());
         topBar.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, Ui.border()));
-        topBar.setPreferredSize(new Dimension(0, 60));
+        topBar.setPreferredSize(new Dimension(0, 54));
 
         // ---- Left: brand with drawn logo ----
         JPanel brand = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
