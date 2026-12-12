@@ -21,20 +21,22 @@ package io.uvlauncher.ui;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
+import java.awt.geom.RoundRectangle2D;
 
 /**
  * The "⚡ I'm a Power User" toggle, rendered as a custom-painted switch pill.
- * Pure Java painting — no images or CSS.
+ * Pure Java painting — no images or CSS. When on, the pill glows brand-blue
+ * and the knob slides to the right.
  */
 public class PowerToggle extends JToggleButton {
 
-    private final int W = 200;
-    private final int H = 38;
+    private final int W = 208;
+    private final int H = 40;
 
     public PowerToggle() {
         super("I'm a Power User");
         setPreferredSize(new Dimension(W, H));
-        setFont(getFont().deriveFont(Font.BOLD, 12f));
+        setFont(getFont().deriveFont(Font.BOLD, 12.5f));
         setFocusPainted(false);
         setContentAreaFilled(false);
         setOpaque(false);
@@ -52,32 +54,37 @@ public class PowerToggle extends JToggleButton {
         Color border = on ? Ui.brand() : Ui.borderHi();
 
         // Pill background.
-        java.awt.geom.RoundRectangle2D pill =
-                new java.awt.geom.RoundRectangle2D.Float(0, 0, W - 1, H - 1, H / 2f, H / 2f);
+        RoundRectangle2D pill =
+                new RoundRectangle2D.Float(0.5f, 0.5f, W - 1, H - 1, H / 2f, H / 2f);
+
+        if (on) {
+            g2.setColor(new Color(0x4C, 0x9A, 0xFF, 30));
+            g2.fill(pill);
+        }
         g2.setColor(bg);
         g2.fill(pill);
 
         g2.setColor(border);
-        g2.setStroke(new BasicStroke(1.2f));
+        g2.setStroke(new BasicStroke(1.4f));
         g2.draw(pill);
 
         // Bolt icon + label.
+        Icon bolt = Icons.icon("bolt", on ? Color.WHITE : Ui.dim(), 15);
+        bolt.paintIcon(this, g2, 14, (H - bolt.getIconHeight()) / 2);
+
         g2.setColor(on ? Color.WHITE : Ui.dim());
-        Icon bolt = Icons.icon("bolt", on ? Color.WHITE : Ui.dim(), 16);
-        bolt.paintIcon(this, g2, 12, (H - bolt.getIconHeight()) / 2);
-
         FontMetrics fm = g2.getFontMetrics(getFont());
-        String label = "I'm a Power User";
-        g2.drawString(label, 36, fm.getAscent() + (H - fm.getHeight()) / 2);
+        g2.drawString("I'm a Power User", 38, fm.getAscent() + (H - fm.getHeight()) / 2);
 
-        // Switch knob on the right.
-        int knobR = (H - 12) / 2;
-        int kx = on ? (W - 12 - knobR) : (W - 12 - knobR);
+        // Switch knob.
+        int knobR = (H - 14) / 2;
+        int kx = on ? (W - 16 - knobR) : (16 + knobR);
         int ky = H / 2;
-        g2.setColor(on ? Color.WHITE : Ui.faint());
-        g2.fillOval(kx - knobR, ky - knobR, knobR * 2, knobR * 2);
+        g2.setColor(on ? Color.WHITE : Ui.glassHi2());
+        g2.setStroke(new BasicStroke(1.5f));
+        g2.drawOval(kx - knobR, ky - knobR, knobR * 2, knobR * 2);
         if (on) {
-            g2.setColor(Ui.brand());
+            g2.setColor(new Color(0x4C, 0x9A, 0xFF));
             g2.fillOval(kx - knobR + 3, ky - knobR + 3, knobR * 2 - 6, knobR * 2 - 6);
         }
         g2.dispose();
