@@ -29,28 +29,66 @@ import java.awt.*;
  * <p>The root content panel is a {@link FillPanel} — a {@link GridBagLayout}
  * panel whose {@code add(Component)} override makes each row fill the available
  * width and stack vertically, so views render full-width.
+ *
+ * <p>Each view gets a polished header: a colored accent bar, the title, and an
+ * optional subtitle/description.
  */
 public abstract class BaseView implements View {
 
     protected final UiHost host;
     protected final JPanel panel;
     private final JPanel content;
+    private final String subtitleText;
 
     protected BaseView(UiHost host, String title) {
+        this(host, title, null);
+    }
+
+    protected BaseView(UiHost host, String title, String subtitleText) {
         this.host = host;
+        this.subtitleText = subtitleText;
         this.panel = new JPanel(new BorderLayout());
         this.panel.setBackground(Ui.bg());
-        this.panel.setBorder(new javax.swing.border.EmptyBorder(26, 30, 30, 30));
+        this.panel.setBorder(new javax.swing.border.EmptyBorder(16, 22, 22, 22));
 
-        // Page header.
+        // ---- Page header with accent bar ----
         JPanel head = new JPanel(new BorderLayout());
         head.setOpaque(false);
-        head.add(Ui.title(title), BorderLayout.WEST);
+
+        JPanel titleBox = new JPanel(new BorderLayout(10, 0));
+        titleBox.setOpaque(false);
+        titleBox.add(titleBlock(title), BorderLayout.WEST);
+        if (subtitleText != null && !subtitleText.isEmpty()) {
+            titleBox.add(Ui.subtitle(subtitleText), BorderLayout.EAST);
+            ((JLabel) titleBox.getComponent(1)).setVerticalAlignment(SwingConstants.TOP);
+        }
+
+        JPanel accentWrap = new JPanel(new BorderLayout());
+        accentWrap.setOpaque(false);
+        accentWrap.add(titleBox, BorderLayout.WEST);
+        // Accent bar on the far left of the header.
+        JPanel left = new JPanel(new BorderLayout());
+        left.setOpaque(false);
+        JPanel accent = new JPanel();
+        accent.setPreferredSize(new Dimension(3, 22));
+        accent.setBackground(Ui.brand());
+        left.add(accent, BorderLayout.WEST);
+        left.add(accentWrap, BorderLayout.CENTER);
+
+        head.add(left, BorderLayout.WEST);
         this.panel.add(head, BorderLayout.NORTH);
 
         this.content = new JPanel(new BorderLayout());
         this.content.setOpaque(false);
         this.panel.add(content, BorderLayout.CENTER);
+    }
+
+    private JComponent titleBlock(String title) {
+        JPanel p = new JPanel(new BorderLayout());
+        p.setOpaque(false);
+        JLabel t = Ui.title(title);
+        p.add(t, BorderLayout.WEST);
+        return p;
     }
 
     /** Access the content area to populate. */

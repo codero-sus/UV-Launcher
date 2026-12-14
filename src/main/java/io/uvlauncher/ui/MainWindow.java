@@ -28,9 +28,9 @@ import java.util.Map;
 
 /**
  * The main application window. Navigation lives in the <b>top bar</b> (like
- * TLauncher / TL Legacy): a brand on the left, nav tabs across the top, and the
- * ⚡ Power-User toggle on the far right. The content area below uses a
- * {@link CardLayout} to swap between views.
+ * TLauncher / TL Legacy): a drawn brand logo on the left, pill-style nav tabs
+ * across the top, and the ⚡ Power-User toggle on the far right. The content
+ * area below uses a {@link CardLayout} to swap between views.
  */
 public class MainWindow implements UiHost {
 
@@ -43,6 +43,7 @@ public class MainWindow implements UiHost {
     private final Map<String, JButton> navButtons = new LinkedHashMap<>();
     private final PowerToggle powerToggle;
     private JPanel navPanel;
+    private JPanel navPills;
     private String current = "home";
 
     public MainWindow(Preferences preferences, Settings settings) {
@@ -51,7 +52,7 @@ public class MainWindow implements UiHost {
 
         frame = new JFrame("UV-Launcher");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setMinimumSize(new Dimension(940, 640));
+        frame.setMinimumSize(new Dimension(860, 560));
         frame.setBackground(Ui.bg());
 
         JPanel root = new JPanel(new BorderLayout());
@@ -86,28 +87,25 @@ public class MainWindow implements UiHost {
             preferences.setPowerUser(powerToggle.isSelected());
             refreshAll();
         });
-        // Wire the toggle button into the top bar (added after building top bar).
-        topBarContainer.add(powerToggle, BorderLayout.EAST);
+        topBarRight.add(powerToggle, BorderLayout.EAST);
 
         applyPowerVisibility();
         navigate("home");
     }
 
-    private JPanel topBarContainer;
+    private JPanel topBar;
+    private JPanel topBarRight;
 
     private JPanel buildTopBar() {
-        topBarContainer = new JPanel(new BorderLayout());
-        topBarContainer.setBackground(Ui.bg1());
-        topBarContainer.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, Ui.border()));
-        topBarContainer.setPreferredSize(new Dimension(0, 58));
+        topBar = new JPanel(new BorderLayout());
+        topBar.setBackground(Ui.bg1());
+        topBar.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, Ui.border()));
+        topBar.setPreferredSize(new Dimension(0, 54));
 
-        // Left: brand.
-        JPanel brand = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        // ---- Left: brand with drawn logo ----
+        JPanel brand = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         brand.setOpaque(false);
-        JLabel logo = new JLabel("⚡");
-        logo.setFont(logo.getFont().deriveFont(Font.BOLD, 22f));
-        logo.setForeground(Ui.brand());
-        brand.add(logo);
+        brand.add(new LogoMark());
         JPanel brandText = new JPanel(new BorderLayout());
         brandText.setOpaque(false);
         JLabel name = new JLabel("UV-Launcher");
@@ -119,37 +117,53 @@ public class MainWindow implements UiHost {
         brandText.add(name, BorderLayout.WEST);
         brandText.add(sub, BorderLayout.SOUTH);
         brand.add(brandText);
-        topBarContainer.add(brand, BorderLayout.WEST);
+        topBar.add(brand, BorderLayout.WEST);
 
-        // Center: nav tabs.
-        navPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 2, 0));
+        // ---- Center: nav tabs inside a glass pill strip ----
+        navPanel = new JPanel(new BorderLayout());
         navPanel.setOpaque(false);
-        addNav(navPanel, "home", "Home", "home");
-        addNav(navPanel, "instances", "Instances", "block");
-        addNav(navPanel, "versions", "Install", "download");
-        addNav(navPanel, "accounts", "Accounts", "user");
-        addNav(navPanel, "downloads", "Downloads", "download");
-        addNav(navPanel, "logs", "Logs", "logs");
-        topBarContainer.add(navPanel, BorderLayout.CENTER);
+        navPills = new JPanel(new FlowLayout(FlowLayout.CENTER, 4, 0));
+        navPills.setOpaque(false);
+        navPills.setBorder(Ui.rb(10, Ui.border()));
+        navPills.setBackground(Ui.bg());
+        navPills.setPreferredSize(new Dimension(0, 42));
 
-        // Right: power toggle added later.
-        topBarContainer.add(new JPanel(), BorderLayout.EAST);
-        return topBarContainer;
+        addNav(navPills, "home", "Home", "home");
+        addNav(navPills, "instances", "Instances", "block");
+        addNav(navPills, "versions", "Install", "download");
+        addNav(navPills, "accounts", "Accounts", "user");
+        addNav(navPills, "downloads", "Downloads", "download");
+        addNav(navPills, "logs", "Logs", "logs");
+
+        JPanel navWrap = new JPanel(new BorderLayout());
+        navWrap.setOpaque(false);
+        navWrap.add(navPills, BorderLayout.CENTER);
+        navPanel.add(navWrap, BorderLayout.CENTER);
+
+        // Right: power toggle container.
+        topBarRight = new JPanel(new BorderLayout());
+        topBarRight.setOpaque(false);
+        topBarRight.add(new JPanel(), BorderLayout.WEST);
+        topBar.add(topBarRight, BorderLayout.EAST);
+
+        return topBar;
     }
 
     private void addNav(JPanel nav, String id, String label, String iconName) {
-        Icon icon = Icons.icon(iconName, Ui.dim(), 16);
+        Icon icon = Icons.icon(iconName, Ui.dim(), 15);
         JButton b = new JButton(label);
         b.setIcon(icon);
         b.setForeground(Ui.dim());
         b.setBackground(Ui.transparent());
-        b.setBorder(new javax.swing.border.EmptyBorder(6, 12, 6, 12));
+        b.setBorder(Ui.rb(7, Ui.transparent()));
         b.setContentAreaFilled(false);
         b.setOpaque(false);
         b.setFocusPainted(false);
         b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         b.setHorizontalAlignment(SwingConstants.LEFT);
         b.setVerticalAlignment(SwingConstants.CENTER);
+        b.setMargin(new Insets(6, 14, 6, 14));
+        b.setFont(b.getFont().deriveFont(12.5f));
         b.addActionListener(e -> navigate(id));
         nav.add(b);
         navButtons.put(id, b);
@@ -170,10 +184,10 @@ public class MainWindow implements UiHost {
         // Update nav active state.
         navButtons.forEach((id, b) -> {
             boolean active = id.equals(viewId);
-            b.setForeground(active ? Ui.brand() : Ui.dim());
-            b.setBorder(active
-                    ? javax.swing.BorderFactory.createMatteBorder(0, 0, 2, 0, Ui.brand())
-                    : javax.swing.BorderFactory.createEmptyBorder(6, 12, 6, 12));
+            b.setForeground(active ? Color.WHITE : Ui.dim());
+            b.setBackground(active ? Ui.brandDark() : Ui.transparent());
+            b.setBorder(Ui.rb(7, active ? Ui.brandDark() : Ui.transparent()));
+            b.setFont(b.getFont().deriveFont(active ? Font.BOLD : Font.PLAIN, 12.5f));
         });
         View v = views.get(viewId);
         if (v != null) v.refresh();
@@ -183,13 +197,12 @@ public class MainWindow implements UiHost {
     public void refreshAll() {
         applyPowerVisibility();
         views.values().forEach(View::refresh);
-        // Re-assert current nav styling.
         navButtons.forEach((id, b) -> {
             boolean active = id.equals(current);
-            b.setForeground(active ? Ui.brand() : Ui.dim());
-            b.setBorder(active
-                    ? javax.swing.BorderFactory.createMatteBorder(0, 0, 2, 0, Ui.brand())
-                    : javax.swing.BorderFactory.createEmptyBorder(6, 12, 6, 12));
+            b.setForeground(active ? Color.WHITE : Ui.dim());
+            b.setBackground(active ? Ui.brandDark() : Ui.transparent());
+            b.setBorder(Ui.rb(7, active ? Ui.brandDark() : Ui.transparent()));
+            b.setFont(b.getFont().deriveFont(active ? Font.BOLD : Font.PLAIN, 12.5f));
         });
     }
 
@@ -201,18 +214,18 @@ public class MainWindow implements UiHost {
         } else if (!on) {
             for (String pid : new String[]{"mods", "worlds", "servers"}) {
                 JButton b = navButtons.remove(pid);
-                if (b != null && navPanel != null) navPanel.remove(b);
+                if (b != null && navPills != null) navPills.remove(b);
             }
-            if (navPanel != null) navPanel.revalidate();
+            if (navPills != null) navPills.revalidate();
         }
     }
 
     private void rebuildNavWithPower() {
-        if (navPanel == null) return;
-        addNav(navPanel, "mods", "Mods", "box");
-        addNav(navPanel, "worlds", "Worlds", "world");
-        addNav(navPanel, "servers", "Servers", "server");
-        navPanel.revalidate();
+        if (navPills == null) return;
+        addNav(navPills, "mods", "Mods", "box");
+        addNav(navPills, "worlds", "Worlds", "world");
+        addNav(navPills, "servers", "Servers", "server");
+        navPills.revalidate();
     }
 
     @Override
@@ -224,5 +237,37 @@ public class MainWindow implements UiHost {
     public void show() {
         frame.setLocationRelativeTo(null);
         frame.setVisible(true);
+    }
+
+    /**
+     * A polished brand mark drawn in pure Java: a rounded gradient square with
+     * a bolt glyph, matching the ⚡ identity of UV-Launcher.
+     */
+    private static final class LogoMark extends JComponent {
+        private static final int S = 34;
+
+        @Override
+        public Dimension getPreferredSize() {
+            return new Dimension(S, S);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            int w = getWidth(), h = getHeight();
+            g2.setPaint(new GradientPaint(0, 0,
+                    new Color(0x4C, 0x9A, 0xFF, 255),
+                    w, h, new Color(0x7C, 0x3A, 0xED, 255)));
+            g2.fillRoundRect(0, 0, w, h, 10, 10);
+            // Bolt.
+            g2.setColor(Color.WHITE);
+            g2.setStroke(new BasicStroke(2.4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g2.setFillPaint(Color.WHITE);
+            g2.fillPolygon(
+                    new int[]{w * 0.58, w * 0.28, w * 0.46, w * 0.38, w * 0.74, w * 0.52},
+                    new int[]{h * 0.22, h * 0.62, h * 0.62, h * 0.80, h * 0.42, h * 0.42}, 6);
+            g2.dispose();
+        }
     }
 }

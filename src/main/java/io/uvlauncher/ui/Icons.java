@@ -206,6 +206,87 @@ public final class Icons {
                 g.drawLine(12, 10, 12, 15);
                 g.fillOval(10, 17, 4, 4);
             }
+            case "gear" -> {
+                g.drawOval(12, 12, 6, 6);
+                for (int i = 0; i < 8; i++) {
+                    double a = Math.toRadians(i * 45);
+                    int cx = 12, cy = 12, r1 = 9, r2 = 11;
+                    g.drawLine((int) (cx + Math.cos(a) * r1), (int) (cy + Math.sin(a) * r1),
+                               (int) (cx + Math.cos(a) * r2), (int) (cy + Math.sin(a) * r2));
+                }
+            }
+            case "shield" -> {
+                g.drawLine(12, 3, 20, 6);
+                g.drawLine(12, 3, 4, 6);
+                g.drawLine(4, 6, 4, 13);
+                g.drawLine(20, 6, 20, 13);
+                g.drawLine(4, 13, 12, 21);
+                g.drawLine(20, 13, 12, 21);
+                g.drawLine(8, 13, 8, 16);
+                g.drawLine(12, 11, 16, 16);
+                g.drawLine(16, 13, 16, 16);
+            }
+            case "image" -> {
+                g.drawRoundRect(3, 6, 18, 12, 2, 2);
+                g.fillOval(7, 9, 4, 4);
+                g.drawLine(13, 18, 18, 13);
+                g.drawLine(14, 18, 19, 13);
+                g.drawLine(15, 18, 20, 13);
+            }
+            case "cube" -> {
+                g.drawLine(12, 2, 21, 7);
+                g.drawLine(12, 2, 3, 7);
+                g.drawLine(3, 7, 12, 12);
+                g.drawLine(21, 7, 12, 12);
+                g.drawLine(3, 7, 3, 17);
+                g.drawLine(21, 7, 21, 17);
+                g.drawLine(3, 17, 12, 22);
+                g.drawLine(21, 17, 12, 22);
+                g.drawLine(12, 12, 12, 22);
+            }
+            case "chip" -> {
+                g.drawRoundRect(6, 6, 12, 12, 2, 2);
+                g.drawLine(9, 6, 9, 3);
+                g.drawLine(15, 6, 15, 3);
+                g.drawLine(9, 18, 9, 21);
+                g.drawLine(15, 18, 15, 21);
+                g.drawLine(6, 9, 3, 9);
+                g.drawLine(6, 15, 3, 15);
+                g.drawLine(18, 9, 21, 9);
+                g.drawLine(18, 15, 21, 15);
+            }
+            case "arrow-right" -> {
+                g.drawLine(4, 12, 17, 12);
+                g.drawLine(11, 7, 17, 12);
+                g.drawLine(11, 17, 17, 12);
+            }
+            case "arrow-down" -> {
+                g.drawLine(12, 4, 12, 17);
+                g.drawLine(7, 12, 12, 17);
+                g.drawLine(17, 12, 12, 17);
+            }
+            case "save" -> {
+                g.drawLine(4, 5, 4, 19);
+                g.drawLine(4, 5, 17, 5);
+                g.drawLine(7, 5, 7, 3);
+                g.drawLine(17, 5, 17, 19);
+                g.drawLine(12, 19, 12, 10);
+                g.drawLine(9, 19, 9, 10);
+                g.drawLine(15, 19, 15, 10);
+                g.drawLine(9, 10, 15, 10);
+            }
+            case "database" -> {
+                g.drawArc(12, 5, 12, 8, 0, 360);
+                g.drawArc(12, 13, 12, 8, 0, 360);
+                g.drawLine(6, 9, 18, 9);
+                g.drawLine(6, 17, 18, 17);
+            }
+            case "terminal" -> {
+                g.drawRoundRect(3, 5, 18, 14, 2, 2);
+                g.drawLine(7, 10, 11, 10);
+                g.drawLine(11, 10, 8, 13);
+                g.drawLine(13, 14, 17, 14);
+            }
             default -> { }
         }
     }
