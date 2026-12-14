@@ -123,7 +123,7 @@ public class HomeView extends BaseView {
     }
 
     private JButton runButton() {
-        JButton run = new JButton("▶  RUN  Minecraft");
+        JButton run = new JButton("▶  LAUNCH");
         run.setFont(run.getFont().deriveFont(Font.BOLD, 17f));
         run.setForeground(Color.WHITE);
         run.setBackground(Ui.brandDark());
